@@ -4,10 +4,20 @@
 
 Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving): a personal agent that runs on a **Sprite** and uses **Sprites connectors**.
 
+Current build of the dashboard (live captures):
+
 <p align="center">
-  <img src="demo/promo-ledger-demo.gif" alt="Promo Ledger live demo" width="720" />
+  <img src="demo/new/01-board.png" alt="Promo Ledger kanban board" width="780" />
   <br/>
-  <em>Live demo (dummy data): search · filter · status cycle · drag-and-drop between kanban columns.</em>
+  <em>Kanban board — 4 columns, drag-and-drop, expiry urgency pills, quick-add.</em>
+</p>
+
+<p align="center">
+  <img src="demo/new/02-addform.png" alt="Quick-add offer form" width="780" />
+  <img src="demo/new/03-delete.png" alt="Inline delete confirmation" width="780" />
+  <img src="demo/new/04-filtered.png" alt="Focused single-status grid" width="780" />
+  <br/>
+  <em>Quick-add form · inline delete confirmation · focused single-status grid.</em>
 </p>
 
 ---
@@ -125,7 +135,7 @@ The live agent keeps real data in `promos.json` (git-ignored) — the repo ships
 
 - **Server**: TurboAPI port complete; parity-verified against the original stdlib server (62 endpoint tests passed).
 - **Connectors**: Levanto + OpenRouter wired and verified end-to-end on a Sprite.
-- **Live demo**: running on a Sprite, token-gated (it holds personal data).
+- **Live demo**: running at [`promo-agent-kisd.sprites.app`](https://promo-agent-kisd.sprites.app), token-gated (it holds personal data); screenshots above are captures of the current build against a live ledger.
 - **Scanner**: Gmail scanning (the `scan.py` module) exists in the author's environment; not included here as it requires personal OAuth credentials.
 
 ## Built with
