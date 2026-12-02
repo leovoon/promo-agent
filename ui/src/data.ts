@@ -19,6 +19,7 @@ const PromoShape = Schema.Struct({
   notes: optStr(),
   date: optStr(),
   domain: optStr(),
+  email_url: optStr(),
   confidence: optNum(),
 })
 export type PromoDecoded = typeof PromoShape.Type
@@ -59,6 +60,7 @@ export const normalizeRow = (row: PromoDecoded): PromoRow => ({
   notes: str(row.notes),
   date: str(row.date),
   domain: str(row.domain),
+  email_url: str(row.email_url),
   confidence: num(row.confidence),
 })
 
@@ -102,16 +104,64 @@ export const fetchStats: Effect.Effect<StatsResponse, string> = decodeJSON(
   '/api/stats',
 )
 
-export const patchPromoStatus = (id: string, status: string): Effect.Effect<unknown, string> =>
+// --- mutations -------------------------------------------------------------
+
+const MutationResponse = Schema.Struct({
+  ok: Schema.Boolean,
+  error: Schema.optional(Schema.Union([Schema.String, Schema.Null])),
+})
+
+const mutateJSON = (url: string, init: RequestInit): Effect.Effect<unknown, string> =>
   Effect.tryPromise({
     try: () =>
-      fetch(`/api/promos/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
-      }).then(response => {
+      fetch(url, init).then(async response => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        return response.json()
+        const json: unknown = await response.json()
+        const decoded = decodeSync(MutationResponse, json)
+        if (!decoded.ok) throw new Error(decoded.error || 'Request failed')
+        return json
       }),
     catch: error => (error instanceof Error ? error.message : String(error)),
   })
+
+export const patchPromoStatus = (
+  id: string,
+  status: string,
+): Effect.Effect<unknown, string> =>
+  mutateJSON(`/api/promos/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  })
+
+export const deletePromo = (id: string): Effect.Effect<unknown, string> =>
+  mutateJSON(`/api/promos/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  })
+
+export interface CreatePromoInput {
+  service: string
+  deal?: string
+  status?: string
+  account?: string
+  expiry?: string
+  url?: string
+  notes?: string
+  kind?: string
+}
+
+export const createPromo = (
+  input: CreatePromoInput,
+): Effect.Effect<unknown, string> => {
+  const payload: Record<string, string> = { service: input.service }
+  const optional = ['deal', 'status', 'account', 'expiry', 'url', 'notes', 'kind'] as const
+  for (const key of optional) {
+    const value = input[key]
+    if (value !== undefined && value !== '') payload[key] = value
+  }
+  return mutateJSON('/api/promos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+}
